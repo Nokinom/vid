@@ -1,0 +1,6 @@
+# Add one website homepage URL per line.
+# Example:
+# https://example-anime-site.com
+https://vivarium.su
+https://example2.com
+https://example3.com
