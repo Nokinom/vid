@@ -1,0 +1,53 @@
+name: Build Universal Aniyomi Sources
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout generator
+        uses: actions/checkout@v4
+        with:
+          path: generator
+
+      - name: Checkout Yuzono
+        uses: actions/checkout@v4
+        with:
+          repository: yuzono/anime-extensions
+          ref: master
+          path: aniyomi-extensions
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Generate sources
+        run: python generator/generate.py --sites generator/sites.txt --repo aniyomi-extensions
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Android
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build APK
+        working-directory: aniyomi-extensions
+        run: ./gradlew :src:all:universalsource:assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-aniyomi-sources
+          path: aniyomi-extensions/src/all/universalsource/build/outputs/apk/debug/*.apk
